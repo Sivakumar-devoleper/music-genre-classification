@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Genre Classifier</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #121214; color: #ece8df; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .container { width: 100%; max-width: 400px; padding: 1rem; text-align: center; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+    p.sub { color: #7a7a80; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .card { background: #1c1c20; border: 1px solid #2a2a2e; border-radius: 0.75rem; padding: 1.5rem; }
+    input[type="file"] { width: 100%; margin-bottom: 1rem; font-size: 0.9rem; }
+    button { width: 100%; padding: 0.6rem; border: none; border-radius: 0.5rem; background: #e5a320; color: #121214; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.5; }
+    .result { margin-top: 1rem; font-size: 1.4rem; font-weight: bold; color: #e5a320; text-transform: capitalize; }
+    .error { color: #e54040; font-size: 0.9rem; margin-top: 0.5rem; }
+    .footer { color: #7a7a80; font-size: 0.75rem; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎵 Music Genre Classifier</h1>
+    <p class="sub">Upload a track to identify its genre.</p>
+    <div class="card">
+      <input type="file" id="song" accept="audio/*" />
+      <button id="btn" onclick="predict()" disabled>Classify Genre</button>
+      <div id="result" class="result"></div>
+      <div id="error" class="error"></div>
+    </div>
+    <p class="footer">Supports MP3, WAV, FLAC, OGG</p>
+  </div>
+  <script>
+    const fileInput = document.getElementById('song');
+    const btn = document.getElementById('btn');
+    fileInput.onchange = () => { btn.disabled = !fileInput.files.length; document.getElementById('result').textContent = ''; };
+    async function predict() {
+      btn.disabled = true; btn.textContent = 'Analyzing...';
+      document.getElementById('error').textContent = '';
+      try {
+        const data = new FormData();
+        data.append('song', fileInput.files[0]);
+        const res = await fetch('/predict', { method: 'POST', body: data });
+        if (!res.ok) throw new Error();
+        const json = await res.json();
+        document.getElementById('result').textContent = json.genre;
+      } catch { document.getElementById('error').textContent = 'Could not classify. Is the backend running?'; }
+      finally { btn.textContent = 'Classify Genre'; btn.disabled = false; }
+    }
+  </script>
+</body>
+</html>
